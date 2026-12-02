@@ -62,5 +62,41 @@ def normalize_nullable_30(node: Any) -> None:
             normalize_nullable_30(value)
 
 
+# (3.1 exclusive key, 3.0 inclusive key, "inclusive bound is stricter" test)
+_EXCLUSIVE_BOUNDS = (
+    ("exclusiveMinimum", "minimum", lambda incl, excl: incl > excl),
+    ("exclusiveMaximum", "maximum", lambda incl, excl: incl < excl),
+)
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def normalize_exclusive_bounds_30(node: Any) -> None:
+    """Rewrite 3.1-style numeric exclusive bounds to valid OpenAPI 3.0.x, in place.
+
+    In 3.1 `exclusiveMinimum: 0` is the bound itself; in 3.0 it is a boolean
+    modifier on `minimum`. So `exclusiveMinimum: N` becomes `minimum: N` +
+    `exclusiveMinimum: true` (likewise for the maximum). If an inclusive bound
+    already exists and is at least as strict, it wins and the exclusive one is
+    dropped. Boolean (already 3.0) values are left alone."""
+    if isinstance(node, dict):
+        for excl_key, incl_key, incl_is_stricter in _EXCLUSIVE_BOUNDS:
+            bound = node.get(excl_key)
+            if _is_number(bound):
+                incl = node.get(incl_key)
+                if _is_number(incl) and incl_is_stricter(incl, bound):
+                    del node[excl_key]
+                else:
+                    node[incl_key] = bound
+                    node[excl_key] = True
+        for value in node.values():
+            normalize_exclusive_bounds_30(value)
+    elif isinstance(node, list):
+        for value in node:
+            normalize_exclusive_bounds_30(value)
+
+
 def _is_null_schema(branch: Any) -> bool:
     return isinstance(branch, dict) and branch.get("type") == "null"

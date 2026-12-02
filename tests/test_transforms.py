@@ -13,6 +13,7 @@ import yaml
 from verifyax_transforms import build_actions_spec, build_function_declarations
 from verifyax_transforms.curate import CURATED_OPERATION_IDS
 from verifyax_transforms.gemini import _simplify
+from verifyax_transforms.normalize import normalize_exclusive_bounds_30
 from verifyax_transforms.provenance import source_meta
 
 _ALL_OPERATIONS = 90
@@ -222,3 +223,50 @@ def test_every_curated_id_exists_in_the_spec():
         if method in ("get", "post", "put", "patch", "delete") and op.get("operationId")
     }
     assert unknown_curated_ids(all_ids) == set()
+
+
+# --- OpenAPI 3.0 exclusive bounds ---
+
+
+def test_numeric_exclusive_bounds_become_30_booleans():
+    """The gateway declares 3.0.x but uses 3.1 numeric exclusiveMinimum (e.g.
+    NfrLoadProfile.spawn_rate), which Redocly rejects under 3.0."""
+    node = {
+        "properties": {
+            "rate": {"type": "number", "exclusiveMinimum": 0},
+            "frac": {"type": "number", "exclusiveMaximum": 1},
+        }
+    }
+    normalize_exclusive_bounds_30(node)
+    assert node["properties"]["rate"] == {"type": "number", "minimum": 0, "exclusiveMinimum": True}
+    assert node["properties"]["frac"] == {"type": "number", "maximum": 1, "exclusiveMaximum": True}
+
+
+def test_exclusive_bounds_keep_stricter_inclusive_and_leave_30_alone():
+    stricter = {"type": "integer", "minimum": 5, "exclusiveMinimum": 0}
+    normalize_exclusive_bounds_30(stricter)
+    assert stricter == {"type": "integer", "minimum": 5}
+
+    already_30 = {"type": "number", "minimum": 0, "exclusiveMinimum": True}
+    normalize_exclusive_bounds_30(already_30)
+    assert already_30 == {"type": "number", "minimum": 0, "exclusiveMinimum": True}
+
+
+def test_actions_spec_has_no_numeric_exclusive_bounds():
+    spec = build_actions_spec(MIRROR, SERVER_URL, "v1", curate=True)
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key in ("exclusiveMinimum", "exclusiveMaximum"):
+                assert not _is_numeric(node.get(key)), node
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(spec)
+
+
+def _is_numeric(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)

@@ -15,7 +15,12 @@ import copy
 from typing import Any
 
 from .curate import CURATED_OPERATION_IDS, unknown_curated_ids
-from .normalize import TENANT_FIELDS, normalize_nullable_30, strip_tenant
+from .normalize import (
+    TENANT_FIELDS,
+    normalize_exclusive_bounds_30,
+    normalize_nullable_30,
+    strip_tenant,
+)
 
 _METHODS = ("get", "post", "put", "patch", "delete")
 
@@ -71,6 +76,7 @@ def build_actions_spec(
 
     # 3. Normalize 3.1 nullability to valid 3.0 across the whole doc.
     normalize_nullable_30(doc)
+    normalize_exclusive_bounds_30(doc)
 
     if not doc.get("components", {}).get("securitySchemes"):
         raise ValueError("mirror has no securitySchemes to carry over")

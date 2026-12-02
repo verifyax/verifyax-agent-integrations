@@ -3240,8 +3240,9 @@ components:
           description: Steady concurrent users. Default 2 on `smoke`, 10 otherwise.
         spawn_rate:
           type: number
-          exclusiveMinimum: 0
+          exclusiveMinimum: true
           description: Users added per second while ramping up. Default 2.
+          minimum: 0
         run_time_sec:
           type: integer
           minimum: 1
