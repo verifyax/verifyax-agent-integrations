@@ -14,6 +14,10 @@ Also excluded as separate product areas rather than steps in this workflow:
 gold standards, and NFR verification (`/v1/engine/verify/nfr/...`) — a parallel
 pipeline with its own start/poll/activity/artifact lifecycle, plus a
 pipeline-health endpoint the spec describes as being "for the run page".
+The rest of the NFR surface follows the same rule: per-agent findings triage
+(`/v1/agents/{agent_uuid}/nfr/...`), scheduled NFR runs
+(`/v1/scheduled-nfr-runs`), and the assurance / framework-compliance views
+(`/v1/agents/{agent_uuid}/assurance/...`, `/v1/assurance/portfolio`).
 `searchScenarioTags` is left out too: it is the lower-level embedding search,
 and `recommendScenarioTags` covers the same need better for an agent.
 
