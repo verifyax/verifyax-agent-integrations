@@ -1,7 +1,7 @@
 {
   "source": "https://console.verifyax.com/openapi.yaml",
   "spec_version": "1.0.0",
-  "spec_sha256": "cdd5a0e3cc7668dd2d955307034d310f5aa90ebac7e34c1b2ef6c1fe11d60f3c",
+  "spec_sha256": "7e5705b89e517d019c21c43a0e9b4505990fd834a7902a04d52797370928777d",
   "surface": "curated",
   "declaration_count": 19
 }
