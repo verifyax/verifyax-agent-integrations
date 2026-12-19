@@ -22,7 +22,7 @@ info:
   x-verifyax-source:
     source: https://console.verifyax.com/openapi.yaml
     spec_version: 1.0.0
-    spec_sha256: 7e5705b89e517d019c21c43a0e9b4505990fd834a7902a04d52797370928777d
+    spec_sha256: 2c27151c7471e14dc2c8b1ce635edbcfce56e8569a4f751ac2f553350af5ac85
     surface: curated
 servers:
 - url: https://console.verifyax.com/api/v1
@@ -988,31 +988,6 @@ components:
       schema:
         type: string
         format: uuid
-    CreatedAfter:
-      name: created_after
-      in: query
-      description: Return corpora created at or after this instant (RFC 3339 date-time).
-      schema:
-        type: string
-        format: date-time
-    CreatedBefore:
-      name: created_before
-      in: query
-      description: Return corpora created at or before this instant (RFC 3339 date-time).
-      schema:
-        type: string
-        format: date-time
-    Tags:
-      name: tags
-      in: query
-      required: false
-      description: Match corpora having any of these tag strings (OR semantics; repeated query params).
-      schema:
-        type: array
-        items:
-          type: string
-      style: form
-      explode: true
     ScenarioType:
       name: scenario_type
       in: query
