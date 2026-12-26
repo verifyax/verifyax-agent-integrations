@@ -22,7 +22,7 @@ info:
   x-verifyax-source:
     source: https://console.verifyax.com/openapi.yaml
     spec_version: 1.0.0
-    spec_sha256: 7e5705b89e517d019c21c43a0e9b4505990fd834a7902a04d52797370928777d
+    spec_sha256: 2fde6778aef935a77d1f24b5f10277002c06ba2620c00f7e150f968924ea2d2e
     surface: curated
 servers:
 - url: https://console.verifyax.com/api/v1
@@ -988,31 +988,6 @@ components:
       schema:
         type: string
         format: uuid
-    CreatedAfter:
-      name: created_after
-      in: query
-      description: Return corpora created at or after this instant (RFC 3339 date-time).
-      schema:
-        type: string
-        format: date-time
-    CreatedBefore:
-      name: created_before
-      in: query
-      description: Return corpora created at or before this instant (RFC 3339 date-time).
-      schema:
-        type: string
-        format: date-time
-    Tags:
-      name: tags
-      in: query
-      required: false
-      description: Match corpora having any of these tag strings (OR semantics; repeated query params).
-      schema:
-        type: array
-        items:
-          type: string
-      style: form
-      explode: true
     ScenarioType:
       name: scenario_type
       in: query
@@ -5657,7 +5632,7 @@ components:
           - type: array
             items:
               type: string
-          description: 'Benchmark family when set (e.g. gaia, gdpval, qna). Benchmark tags are generally
+          description: 'Benchmark family when set (e.g. app_bench, qna). Benchmark tags are generally
             info_exchange only; qna tags are interview only and must be the sole tag.
 
             '
